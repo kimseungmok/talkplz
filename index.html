@@ -47,7 +47,7 @@ h2{font-size:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><h1>🎙️ TalkNote</h1><button id="btnSettings">⚙️ 설정</button></header>
+<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v3</small></h1><button id="btnSettings">⚙️ 설정</button></header>
 <main>
 
 <!-- 녹음 화면 -->
@@ -172,12 +172,20 @@ function startRecog() {
   try { recog.start(); } catch {}
 }
 
-let lastInterim = '';
+let lastInterim = '', interimKo = { src: '', ko: '' }, interimT = null;
 function renderLive(interim = lastInterim) {
   lastInterim = interim;
   const live = $('live'), stick = live.scrollTop + live.clientHeight >= live.scrollHeight - 40;
   live.replaceChildren(...linesEl(lines));
-  if (interim) { const i = document.createElement('i'); i.textContent = interim; live.append(i); }
+  if (interim) {
+    const i = document.createElement('i'); i.textContent = interim; live.append(i);
+    if (interimKo.src === interim && interimKo.ko) { const k = document.createElement('div'); k.className = 'ko'; k.textContent = interimKo.ko; live.append(k); }
+    clearTimeout(interimT);
+    if (interimKo.src !== interim) interimT = setTimeout(async () => {
+      const ln = { src: interim, ko: '' }; await trText(ln);
+      if (ln.src === lastInterim) { interimKo = ln; renderLive(); }
+    }, 800);
+  }
   if (stick) live.scrollTop = live.scrollHeight;
 }
 function linesEl(ls) {
@@ -189,7 +197,8 @@ function linesEl(ls) {
   });
 }
 // 확정된 문장마다 Haiku로 번역 (앞 문장 2개를 문맥으로 줌). 결과는 그 줄 자리에 채워서 순서가 안 꼬임
-async function translate(ln) {
+async function translate(ln) { await trText(ln); renderLive(); }
+async function trText(ln) {
   if ($('lang').value === 'ko-KR') return;
   if (!localStorage.tnKey) {
     // shortcut: 키 없을 땐 구글 번역 무료(비공식) 엔드포인트 — 막히면 API 키 쓰기
@@ -198,14 +207,13 @@ async function translate(ln) {
       if (!r.ok) throw new Error(r.status);
       ln.ko = (await r.json())[0].map(x => x[0]).join('');
     } catch (e) { ln.ko = '(번역 실패: ' + e.message + ')'; }
-    return renderLive();
+    return;
   }
   const i = lines.indexOf(ln), ctx = lines.slice(Math.max(0, i - 2), i).map(l => l.src).join('\n');
   try {
     ln.ko = await callClaude(localStorage.tnTrModel || 'claude-haiku-5-5', 400,
       `Datadog 기술 행사 강연을 음성인식한 문장을 자연스러운 한국어로 번역하세요. 제품명·기술 용어는 원어 유지. 번역문만 출력.\n${ctx ? '[앞 문맥]\n' + ctx + '\n' : ''}[번역할 문장]\n${ln.src}`);
   } catch (e) { ln.ko = '(번역 실패: ' + e.message + ')'; }
-  renderLive();
 }
 async function callClaude(model, max_tokens, content) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
