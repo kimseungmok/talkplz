@@ -47,7 +47,7 @@ h2{font-size:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v5</small></h1><button id="btnSettings">⚙️ 설정</button></header>
+<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v6</small></h1><button id="btnSettings">⚙️ 설정</button></header>
 <main>
 
 <!-- 녹음 화면 -->
@@ -173,14 +173,20 @@ function startRecog() {
       rec.stop(); rec.stream.getTracks().forEach(t => t.stop());
       return setStatus('마이크 충돌 → 음성 저장 끄고 받아쓰기만');
     }
+    if (e.error === 'network') netErr = true;
     if (e.error === 'not-allowed') return setStatus('받아쓰기 권한 거부됨');
     if (e.error !== 'no-speech' && e.error !== 'aborted') setStatus('받아쓰기 오류: ' + e.error);
   };
-  recog.onend = () => { if (running) try { recog.start(); } catch {} }; // 브라우저가 멈춰도 자동 재시작
+  recog.onend = () => {
+    // 안드로이드는 재시작 때 확정 안 된 문장을 버림 → 버려지기 전에 직접 확정
+    if (lastInterim.trim()) { const ln = { src: lastInterim.trim(), ko: '' }; finalText += ln.src + '\n'; lines.push(ln); translate(ln); lastInterim = ''; renderLive(''); }
+    if (running) setTimeout(() => { try { recog.start(); } catch {} }, netErr ? 1000 : 0);
+    netErr = false;
+  };
   try { recog.start(); } catch {}
 }
 
-let lastInterim = '', interimKo = { src: '', ko: '' }, interimT = null;
+let netErr = false, lastInterim = '', interimKo = { src: '', ko: '' }, interimT = null;
 function renderLive(interim = lastInterim) {
   lastInterim = interim;
   const live = $('live'), stick = live.scrollTop + live.clientHeight >= live.scrollHeight - 40;
