@@ -47,7 +47,7 @@ h2{font-size:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v4</small></h1><button id="btnSettings">⚙️ 설정</button></header>
+<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v5</small></h1><button id="btnSettings">⚙️ 설정</button></header>
 <main>
 
 <!-- 녹음 화면 -->
@@ -165,9 +165,17 @@ function startRecog() {
       if (!ln.src) continue;
       finalText += ln.src + '\n'; lines.push(ln); translate(ln);
     }
-    renderLive(interim);
+    renderLive(interim); setStatus('받아쓰는 중');
   };
-  recog.onerror = e => { if (e.error === 'not-allowed') setStatus('받아쓰기 권한 거부됨'); };
+  recog.onerror = e => {
+    // 안드로이드는 녹음기가 마이크를 잡고 있으면 받아쓰기가 마이크를 못 씀 → 녹음기를 놓아줌
+    if (e.error === 'audio-capture' && rec && rec.state !== 'inactive') {
+      rec.stop(); rec.stream.getTracks().forEach(t => t.stop());
+      return setStatus('마이크 충돌 → 음성 저장 끄고 받아쓰기만');
+    }
+    if (e.error === 'not-allowed') return setStatus('받아쓰기 권한 거부됨');
+    if (e.error !== 'no-speech' && e.error !== 'aborted') setStatus('받아쓰기 오류: ' + e.error);
+  };
   recog.onend = () => { if (running) try { recog.start(); } catch {} }; // 브라우저가 멈춰도 자동 재시작
   try { recog.start(); } catch {}
 }
@@ -339,6 +347,8 @@ const trNote = () => $('trNote').textContent = !localStorage.tnKey ? '번역: �
 trNote(); $('lang').addEventListener('change', trNote);
 $('bigKo').checked = localStorage.tnBig === '1'; $('live').classList.toggle('big', $('bigKo').checked);
 $('bigKo').onchange = () => { localStorage.tnBig = $('bigKo').checked ? '1' : ''; $('live').classList.toggle('big', $('bigKo').checked); };
+// 안드로이드 Chrome은 음성 저장과 받아쓰기를 동시에 못 함 → 받아쓰기 우선
+if (/Android/i.test(navigator.userAgent)) $('saveAudio').checked = false;
 if (!SR) setStatus('받아쓰기 미지원 브라우저 (음성만 저장)');
 renderList();
 </script>
