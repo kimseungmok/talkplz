@@ -190,7 +190,16 @@ function linesEl(ls) {
 }
 // 확정된 문장마다 Haiku로 번역 (앞 문장 2개를 문맥으로 줌). 결과는 그 줄 자리에 채워서 순서가 안 꼬임
 async function translate(ln) {
-  if (!localStorage.tnKey || $('lang').value === 'ko-KR') return;
+  if ($('lang').value === 'ko-KR') return;
+  if (!localStorage.tnKey) {
+    // shortcut: 키 없을 땐 구글 번역 무료(비공식) 엔드포인트 — 막히면 API 키 쓰기
+    try {
+      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=' + encodeURIComponent(ln.src));
+      if (!r.ok) throw new Error(r.status);
+      ln.ko = (await r.json())[0].map(x => x[0]).join('');
+    } catch (e) { ln.ko = '(번역 실패: ' + e.message + ')'; }
+    return renderLive();
+  }
   const i = lines.indexOf(ln), ctx = lines.slice(Math.max(0, i - 2), i).map(l => l.src).join('\n');
   try {
     ln.ko = await callClaude(localStorage.tnTrModel || 'claude-haiku-5-5', 400,
@@ -314,7 +323,7 @@ $('btnSettings').onclick = () => { $('apiKey').value = localStorage.tnKey || '';
 $('saveSettings').onclick = () => { localStorage.tnKey = $('apiKey').value.trim(); localStorage.tnModel = $('model').value.trim(); trNote(); show('viewRec'); };
 $('lang').value = localStorage.tnLang || 'ja-JP';
 $('lang').onchange = () => localStorage.tnLang = $('lang').value;
-const trNote = () => $('trNote').textContent = !localStorage.tnKey ? '⚙️ 설정에서 Claude API 키를 넣으면 문장마다 한국어 번역이 같이 나와요.' : $('lang').value === 'ko-KR' ? '한국어 받아쓰기는 번역하지 않아요.' : '';
+const trNote = () => $('trNote').textContent = !localStorage.tnKey ? '번역: 구글 무료 번역 사용 중 (API 키를 넣으면 Claude가 더 자연스럽게 번역해요)' : $('lang').value === 'ko-KR' ? '한국어 받아쓰기는 번역하지 않아요.' : '';
 trNote(); $('lang').addEventListener('change', trNote);
 $('bigKo').checked = localStorage.tnBig === '1'; $('live').classList.toggle('big', $('bigKo').checked);
 $('bigKo').onchange = () => { localStorage.tnBig = $('bigKo').checked ? '1' : ''; $('live').classList.toggle('big', $('bigKo').checked); };
