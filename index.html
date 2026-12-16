@@ -47,7 +47,7 @@ h2{font-size:16px;margin:0 0 8px}
 </style>
 </head>
 <body>
-<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v3</small></h1><button id="btnSettings">⚙️ 설정</button></header>
+<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v4</small></h1><button id="btnSettings">⚙️ 설정</button></header>
 <main>
 
 <!-- 녹음 화면 -->
@@ -99,7 +99,7 @@ h2{font-size:16px;margin:0 0 8px}
   <div class="card" style="margin-top:10px">
     <h2>Claude API 키 (AI 요약용)</h2>
     <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
-    <p class="mu">실시간 번역은 claude-haiku-5-5, 요약은 아래 모델을 써요. 키는 이 기기 브라우저에만 저장되고, 요약할 때 Anthropic API로만 전송돼요. 키가 없으면 「요약용 복사」로 Claude 앱에 붙여넣으면 돼요.</p>
+    <p class="mu"><b>키는 없어도 돼요.</b> 번역은 구글 무료 번역, 요약은 Claude 앱으로 넘겨줘요. 키를 넣으면 사이트 안에서 바로 돼요. 실시간 번역은 claude-haiku-5-5, 요약은 아래 모델을 써요. 키는 이 기기 브라우저에만 저장되고, 요약할 때 Anthropic API로만 전송돼요. 키가 없으면 「요약용 복사」로 Claude 앱에 붙여넣으면 돼요.</p>
     <h2>모델</h2>
     <input id="model" placeholder="claude-sonnet-5-5">
     <button class="pri" id="saveSettings" style="margin-top:10px;width:100%">저장</button>
@@ -310,8 +310,12 @@ $('btnCopyPrompt').onclick = async () => {
 
 $('btnSum').onclick = async () => {
   const key = localStorage.tnKey;
-  if (!key) { alert('설정에서 Claude API 키를 넣거나 「요약용 복사」를 쓰세요.'); return show('viewSettings'); }
   if (!open.text.trim()) return alert('받아쓴 내용이 없어요.');
+  if (!key) { // 키 없으면: 요약 요청문을 복사해서 Claude 앱으로 보냄
+    await navigator.clipboard.writeText(prompt(open));
+    alert('요약 요청을 복사했어요. Claude 앱이 열리면 붙여넣고 보내세요.');
+    return location.href = 'https://claude.ai/new';
+  }
   const b = $('btnSum'); b.disabled = true; b.textContent = '요약 중…';
   try {
     open.summary = await callClaude(localStorage.tnModel || 'claude-sonnet-5-5', 2000, prompt(open));
