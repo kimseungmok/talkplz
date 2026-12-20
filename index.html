@@ -2,361 +2,183 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#632ca6">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>TalkNote · 세션 녹음/요약</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아타미 가성비 료칸 최저가 달력</title>
+<meta name="claude:search" content="A two-month calendar of the cheapest ryokan night near Atami and Yugawara with a private family bath, dinner and breakfast. Each day shows the lowest per-person price, colored cheap to expensive, plus how much a one-day leave saves versus the nearest weekend night. Tapping a day lists the inns with prices and booking links per site.">
+<meta name="color-scheme" content="light">
 <style>
-:root{--p:#632ca6;--bg:#f6f4fa;--card:#fff;--tx:#1d1530;--mu:#6b6480;--bd:#e3ddef;--red:#e5484d}
-@media(prefers-color-scheme:dark){:root{--bg:#120d1c;--card:#1c1629;--tx:#efeaf8;--mu:#a59cba;--bd:#2f2642}}
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans KR",sans-serif;background:var(--bg);color:var(--tx);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header{background:var(--p);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0;flex:1}
-header button{background:rgba(255,255,255,.18);color:#fff;border:0}
-main{max-width:720px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-button,select,input,textarea{font:inherit;color:inherit}
-button{border:1px solid var(--bd);background:var(--card);border-radius:10px;padding:9px 13px;cursor:pointer}
-button.pri{background:var(--p);color:#fff;border-color:var(--p)}
-button:disabled{opacity:.45}
-input,select,textarea{width:100%;border:1px solid var(--bd);background:var(--bg);border-radius:10px;padding:9px 11px}
-textarea{min-height:180px;resize:vertical}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
-.mu{color:var(--mu);font-size:13px}
-#rec{width:88px;height:88px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:15px;font-weight:700;flex:none;box-shadow:0 4px 14px rgba(229,72,77,.4)}
-#rec.on{animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 14px rgba(229,72,77,.15)}}
-#timer{font:600 28px ui-monospace,monospace}
-#live{white-space:pre-wrap;max-height:40vh;overflow:auto;font-size:15px}
-#live i{color:var(--mu)}
-.ln{padding:6px 0;border-top:1px dashed var(--bd)}
-.ln:first-child{border-top:0}
-.ko{color:var(--p);font-weight:600}
-@media(prefers-color-scheme:dark){.ko{color:#c9a6ff}}
-#live.big .src{font-size:13px;color:var(--mu)}
-#live.big .ko{font-size:18px}
-.item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--bd);cursor:pointer}
-.item:first-child{border-top:0}
-.summary{white-space:pre-wrap}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--bd);margin-left:4px}
-.hide{display:none!important}
-audio{width:100%;margin:8px 0}
-h2{font-size:16px;margin:0 0 8px}
+  :root{--bg:#faf7f2;--ink:#2a2420;--sub:#7a6f66;--line:#e8e0d6;--card:#fff;
+        --lo:#2f8f5b;--lo-bg:#e3f3e9;--mid:#b07a12;--mid-bg:#fbf0d9;--hi:#c2413a;--hi-bg:#fbe4e1;--accent:#8a4b2a}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+  main{max-width:720px;margin:0 auto;padding:20px 14px 60px}
+  h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.02em}
+  .lead{color:var(--sub);margin:0 0 14px;font-size:14px}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--sub);margin-bottom:16px}
+  .rule b{color:var(--ink)}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:8px 0 0}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  h2{font-size:17px;margin:22px 0 8px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .dow{font-size:11px;text-align:center;color:var(--sub);padding:2px 0}
+  .dow.sat{color:#3f6fb5}.dow.sun{color:var(--hi)}
+  .day{min-height:64px;border-radius:9px;background:var(--card);border:1px solid var(--line);padding:4px 4px 3px;
+       display:flex;flex-direction:column;gap:1px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .day:disabled{cursor:default;opacity:.45}
+  .day .n{font-size:12px;font-weight:600}
+  .day .n.hol,.day .n.sun{color:var(--hi)} .day .n.sat{color:#3f6fb5}
+  .day .p{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:auto}
+  .day .s{font-size:10px;color:var(--lo);font-weight:600;line-height:1.2}
+  .day.lo{background:var(--lo-bg);border-color:#bfe2cc}.day.lo .p{color:var(--lo)}
+  .day.mid{background:var(--mid-bg);border-color:#f0dcae}.day.mid .p{color:var(--mid)}
+  .day.hi{background:var(--hi-bg);border-color:#f3c4be}.day.hi .p{color:var(--hi)}
+  .day.out .p{color:var(--hi);font-weight:600;font-size:11px}
+  .day[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+  #detail{margin-top:18px;scroll-margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+          padding:14px;box-shadow:0 -6px 20px rgba(60,40,20,.08)}
+  #detail h3{margin:0 0 2px;font-size:16px}
+  #detail .meta{color:var(--sub);font-size:13px;margin-bottom:8px}
+  .save{display:inline-block;background:var(--lo-bg);color:var(--lo);font-weight:700;font-size:13px;border-radius:999px;padding:2px 10px;margin:2px 0 8px}
+  .h{border-top:1px solid var(--line);padding:9px 0}
+  .h:first-of-type{border-top:0}
+  .h .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+  .h .t span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .h .info{font-size:12px;color:var(--sub);margin:2px 0 6px}
+  .sites{display:flex;gap:6px;flex-wrap:wrap}
+  .sites a,.sites span{font-size:12px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-decoration:none;color:var(--ink);background:var(--bg)}
+  .sites a.best{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .sites span{color:var(--sub)}
+  footer{margin-top:24px;font-size:11px;color:var(--sub)}
+  .err{color:var(--hi)}
 </style>
 </head>
 <body>
-<header><h1>🎙️ TalkNote <small style="font-size:11px;opacity:.7">v6</small></h1><button id="btnSettings">⚙️ 설정</button></header>
 <main>
-
-<!-- 녹음 화면 -->
-<section id="viewRec">
-  <div class="card">
-    <input id="title" placeholder="세션 제목 (예: Keynote, Observability 101)">
-    <div class="row" style="margin-top:10px">
-      <select id="lang">
-        <option value="ja-JP">日本語 받아쓰기</option>
-        <option value="en-US">English 받아쓰기</option>
-        <option value="ko-KR">한국어 받아쓰기</option>
-      </select>
-      <label class="mu" style="flex:none"><input type="checkbox" id="saveAudio" checked style="width:auto"> 음성 파일도 저장</label>
-    </div>
-    <div class="row" style="margin-top:14px;justify-content:center">
-      <button id="rec">녹음</button>
-      <div style="flex:none;text-align:center"><div id="timer">00:00</div><div class="mu" id="status">대기 중</div></div>
-    </div>
+  <h1>아타미 가성비 료칸 최저가 달력</h1>
+  <p class="lead">가족탕 + 석식 + 조식을 갖춘 곳만 골라, 2인 1실 1박 기준 1인당 최저가를 날짜별로 보여줘요.</p>
+  <div class="rule">
+    <b>휴가 계산법</b>: 체크인 날과 체크아웃 날 중 평일(공휴일 제외)인 날 수가 필요한 휴가예요.
+    초록 글씨는 휴가 없이 갈 수 있는 가장 가까운 날(토요일 밤 등)보다 1인당 얼마나 싼지예요.
+    <div class="legend"><span><i style="background:var(--lo-bg);border:1px solid #bfe2cc"></i>싼 날</span>
+      <span><i style="background:var(--mid-bg);border:1px solid #f0dcae"></i>보통</span>
+      <span><i style="background:var(--hi-bg);border:1px solid #f3c4be"></i>비싼 날</span>
+      <span>칸 안 숫자 = 1인당 엔</span><span>매진 = 2식 플랜 없음</span></div>
   </div>
-  <div class="card"><div class="row"><h2 style="flex:1">실시간 받아쓰기 + 🇰🇷 번역</h2><label class="mu" style="flex:none"><input type="checkbox" id="bigKo" style="width:auto"> 번역 크게</label></div><div id="trNote" class="mu"></div><div id="live" class="mu">녹음을 시작하면 여기에 글자가 나와요.</div></div>
-  <div class="card"><h2>저장된 세션</h2><div id="list" class="mu">아직 없어요.</div></div>
-</section>
-
-<!-- 상세 화면 -->
-<section id="viewDetail" class="hide">
-  <button id="back">← 목록</button>
-  <div class="card" style="margin-top:10px">
-    <input id="dTitle">
-    <div class="mu" id="dMeta" style="margin-top:6px"></div>
-    <audio id="dAudio" controls class="hide"></audio>
-    <div class="row" style="margin-top:6px">
-      <button class="pri" id="btnSum">✨ AI 요약</button>
-      <button id="btnCopyPrompt">📋 요약용 복사</button>
-    </div>
-    <div class="row" style="margin-top:8px">
-      <button id="btnMd">⬇️ 노트(.md)</button>
-      <button id="btnAudio">⬇️ 음성</button>
-      <button id="btnDel" style="color:var(--red)">삭제</button>
-    </div>
-  </div>
-  <div class="card"><h2>요약</h2><div id="dSummary" class="summary mu">아직 요약이 없어요.</div></div>
-  <div class="card"><h2>원문 + 한국어 번역</h2><div id="dLines" style="max-height:50vh;overflow:auto"></div></div>
-  <div class="card"><h2>받아쓰기 (수정 가능)</h2><textarea id="dText"></textarea><div class="mu">수정하면 자동 저장돼요.</div></div>
-</section>
-
-<!-- 설정 -->
-<section id="viewSettings" class="hide">
-  <button id="back2">← 돌아가기</button>
-  <div class="card" style="margin-top:10px">
-    <h2>Claude API 키 (AI 요약용)</h2>
-    <input id="apiKey" type="password" placeholder="sk-ant-..." autocomplete="off">
-    <p class="mu"><b>키는 없어도 돼요.</b> 번역은 구글 무료 번역, 요약은 Claude 앱으로 넘겨줘요. 키를 넣으면 사이트 안에서 바로 돼요. 실시간 번역은 claude-haiku-5-5, 요약은 아래 모델을 써요. 키는 이 기기 브라우저에만 저장되고, 요약할 때 Anthropic API로만 전송돼요. 키가 없으면 「요약용 복사」로 Claude 앱에 붙여넣으면 돼요.</p>
-    <h2>모델</h2>
-    <input id="model" placeholder="claude-sonnet-5-5">
-    <button class="pri" id="saveSettings" style="margin-top:10px;width:100%">저장</button>
-  </div>
-  <div class="card mu">
-    팁: 녹음 중엔 화면이 꺼지지 않게 해 둬요. 아이폰에서 받아쓰기와 음성 저장이 같이 안 되면 「음성 파일도 저장」을 끄세요. 데이터는 이 기기 브라우저(IndexedDB)에만 저장돼요.
-  </div>
-</section>
+  <div id="cal"></div>
+  <section id="detail" hidden aria-live="polite"></section>
+  <footer id="foot"></footer>
 </main>
-
 <script>
-const $ = id => document.getElementById(id);
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// shortcut: 2027 Feb–Mar holidays hard-coded, extend this list before adding other months
+const HOLIDAYS = new Set(["2027-02-11","2027-02-23","2027-03-21","2027-03-22"]);
+const SITE_NAME = {rakuten:"라쿠텐 트래블", jalan:"자란"};
+const yen = n => Math.round(n).toLocaleString("ja-JP") + "엔";
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const isWork = d => d.getDay() > 0 && d.getDay() < 6 && !HOLIDAYS.has(iso(d));
+const leaveDays = d => isWork(d) + isWork(addDays(d, 1));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 
-// ---------- IndexedDB ----------
-const dbp = new Promise((ok, ng) => {
-  const r = indexedDB.open('talknote', 1);
-  r.onupgradeneeded = () => r.result.createObjectStore('s', { keyPath: 'id' });
-  r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error);
-});
-const tx = async (mode, fn) => { const db = await dbp; return new Promise((ok, ng) => {
-  const t = db.transaction('s', mode), st = t.objectStore('s'), req = fn(st);
-  t.oncomplete = () => ok(req && req.result); t.onerror = () => ng(t.error);
-});};
-const put = s => tx('readwrite', st => st.put(s));
-const get = id => tx('readonly', st => st.get(id));
-const all = () => tx('readonly', st => st.getAll());
-const del = id => tx('readwrite', st => st.delete(id));
-navigator.storage?.persist?.();
-
-// ---------- 녹음 ----------
-let rec = null, chunks = [], recog = null, running = false, finalText = '', lines = [], t0 = 0, tick = null, autosave = null, cur = null, wake = null;
-
-async function start() {
-  if (!SR && !$('saveAudio').checked) return alert('이 브라우저는 받아쓰기를 지원하지 않아요. 「음성 파일도 저장」을 켜 주세요.');
-  cur = { id: Date.now(), title: $('title').value.trim() || new Date().toLocaleString('ko-KR'), date: Date.now(), lang: $('lang').value, text: '', summary: '' };
-  finalText = ''; lines = []; chunks = []; running = true;
-  $('live').textContent = '';
-  if ($('saveAudio').checked) {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      rec = new MediaRecorder(stream);
-      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
-      rec.start(5000); // 5초마다 조각 저장 → 중간에 끊겨도 앞부분은 남음
-    } catch (e) { alert('마이크 권한이 필요해요: ' + e.message); running = false; return; }
-  }
-  if (SR) startRecog();
-  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
-  t0 = Date.now(); tick = setInterval(updTimer, 1000); updTimer();
-  autosave = setInterval(saveCur, 15000);
-  $('rec').classList.add('on'); $('rec').textContent = '정지';
-  setStatus('녹음 중');
+function siteUrl(site, hotel, entry, d){
+  if (entry.url && /^https:\/\//.test(entry.url)) return entry.url;
+  if (site === "rakuten" && hotel.rakutenNo) return `https://hotel.travel.rakuten.co.jp/hotelinfo/plan/${hotel.rakutenNo}`;
+  if (site === "jalan" && hotel.jalanUrl)
+    return `${hotel.jalanUrl}?stayYear=${d.getFullYear()}&stayMonth=${d.getMonth()+1}&stayDay=${d.getDate()}&stayCount=1&roomCount=1&adultNum=2`;
+  return null;
 }
 
-function startRecog() {
-  recog = new SR(); recog.lang = $('lang').value; recog.continuous = true; recog.interimResults = true;
-  recog.onresult = e => {
-    let interim = '';
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i];
-      if (!r.isFinal) { interim += r[0].transcript; continue; }
-      const ln = { src: r[0].transcript.trim(), ko: '' };
-      if (!ln.src) continue;
-      finalText += ln.src + '\n'; lines.push(ln); translate(ln);
+// per night: hotels sorted by their cheapest site, plus the night's overall cheapest
+function summarize(night, hotels){
+  const rows = [];
+  for (const h of hotels){
+    const sites = night?.[h.id]; if (!sites) continue;
+    const priced = Object.values(sites).filter(e => e.total);
+    rows.push({h, sites, min: priced.length ? Math.min(...priced.map(e => e.total)) : null});
+  }
+  rows.sort((a, b) => (a.min ?? Infinity) - (b.min ?? Infinity));
+  return {rows, min: rows[0]?.min ?? null, soldOut: rows.length > 0 && rows.every(r => r.min === null)};
+}
+
+function render(data){
+  const hotels = data.hotels, keys = Object.keys(data.nights);
+  const S = Object.fromEntries(keys.map(k => [k, summarize(data.nights[k], hotels)]));
+  const prices = keys.map(k => S[k].min).filter(Boolean).sort((a, b) => a - b);
+  const q = p => prices[Math.floor((prices.length - 1) * p)];
+  const lo = q(1/3), hi = q(2/3);
+  const tier = m => m <= lo ? "lo" : m >= hi && hi > lo ? "hi" : "mid";
+
+  // saving vs nearest zero-leave night (within 6 days) that has a price
+  const saving = k => {
+    const d = new Date(k + "T00:00"), m = S[k].min;
+    if (!m || leaveDays(d) === 0) return null;
+    for (let i = 1; i <= 6; i++) for (const s of [i, -i]){
+      const r = addDays(d, s), rk = iso(r);
+      if (leaveDays(r) === 0 && S[rk]?.min) return S[rk].min > m ? {diff: (S[rk].min - m) / 2, ref: r} : null;
     }
-    renderLive(interim); setStatus('받아쓰는 중');
+    return null;
   };
-  recog.onerror = e => {
-    // 안드로이드는 녹음기가 마이크를 잡고 있으면 받아쓰기가 마이크를 못 씀 → 녹음기를 놓아줌
-    if (e.error === 'audio-capture' && rec && rec.state !== 'inactive') {
-      rec.stop(); rec.stream.getTracks().forEach(t => t.stop());
-      return setStatus('마이크 충돌 → 음성 저장 끄고 받아쓰기만');
+
+  const months = [...new Set(keys.map(k => k.slice(0, 7)))];
+  const cal = document.getElementById("cal");
+  const dows = ["일","월","화","수","목","금","토"];
+  for (const ym of months){
+    const [y, mo] = ym.split("-").map(Number);
+    const first = new Date(y, mo - 1, 1), last = new Date(y, mo, 0).getDate();
+    cal.insertAdjacentHTML("beforeend", `<h2>${y}년 ${mo}월</h2>`);
+    const g = document.createElement("div"); g.className = "grid";
+    dows.forEach((w, i) => g.insertAdjacentHTML("beforeend", `<div class="dow ${i===0?"sun":i===6?"sat":""}">${w}</div>`));
+    for (let i = 0; i < first.getDay(); i++) g.append(document.createElement("div"));
+    for (let day = 1; day <= last; day++){
+      const d = new Date(y, mo - 1, day), k = iso(d), s = S[k];
+      const b = document.createElement("button"); b.className = "day"; b.type = "button";
+      const nc = HOLIDAYS.has(k) ? "hol" : d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : "";
+      let body = `<span class="n ${nc}">${day}</span>`;
+      if (!s){ b.disabled = true; body += `<span class="p" style="color:var(--sub);font-weight:400">-</span>`; }
+      else if (s.soldOut){ b.classList.add("out"); body += `<span class="p">매진</span>`; }
+      else {
+        b.classList.add(tier(s.min));
+        const sv = saving(k);
+        if (sv) body += `<span class="s">휴가${leaveDays(d)}일 -${(sv.diff/10000).toFixed(1)}만</span>`;
+        body += `<span class="p">${Math.round(s.min / 2).toLocaleString("ja-JP")}</span>`;
+      }
+      b.innerHTML = body;
+      b.setAttribute("aria-label", `${mo}월 ${day}일 ${s ? (s.soldOut ? "매진" : "1인 " + yen(s.min / 2)) : "정보 없음"}`);
+      if (s) b.onclick = () => {
+        document.querySelectorAll(".day[aria-pressed]").forEach(x => x.removeAttribute("aria-pressed"));
+        b.setAttribute("aria-pressed", "true"); detail(d, s, saving(k));
+      };
+      g.append(b);
     }
-    if (e.error === 'network') netErr = true;
-    if (e.error === 'not-allowed') return setStatus('받아쓰기 권한 거부됨');
-    if (e.error !== 'no-speech' && e.error !== 'aborted') setStatus('받아쓰기 오류: ' + e.error);
-  };
-  recog.onend = () => {
-    // 안드로이드는 재시작 때 확정 안 된 문장을 버림 → 버려지기 전에 직접 확정
-    if (lastInterim.trim()) { const ln = { src: lastInterim.trim(), ko: '' }; finalText += ln.src + '\n'; lines.push(ln); translate(ln); lastInterim = ''; renderLive(''); }
-    if (running) setTimeout(() => { try { recog.start(); } catch {} }, netErr ? 1000 : 0);
-    netErr = false;
-  };
-  try { recog.start(); } catch {}
-}
-
-let netErr = false, lastInterim = '', interimKo = { src: '', ko: '' }, interimT = null;
-function renderLive(interim = lastInterim) {
-  lastInterim = interim;
-  const live = $('live'), stick = live.scrollTop + live.clientHeight >= live.scrollHeight - 40;
-  live.replaceChildren(...linesEl(lines));
-  if (interim) {
-    const i = document.createElement('i'); i.textContent = interim; live.append(i);
-    if (interimKo.src === interim && interimKo.ko) { const k = document.createElement('div'); k.className = 'ko'; k.textContent = interimKo.ko; live.append(k); }
-    clearTimeout(interimT);
-    if (interimKo.src !== interim) interimT = setTimeout(async () => {
-      const ln = { src: interim, ko: '' }; await trText(ln);
-      if (ln.src === lastInterim) { interimKo = ln; renderLive(); }
-    }, 800);
+    cal.append(g);
   }
-  if (stick) live.scrollTop = live.scrollHeight;
-}
-function linesEl(ls) {
-  return ls.map(l => {
-    const d = document.createElement('div'); d.className = 'ln';
-    const s = document.createElement('div'); s.className = 'src'; s.textContent = l.src;
-    const k = document.createElement('div'); k.className = 'ko'; k.textContent = l.ko;
-    d.append(s); if (l.ko) d.append(k); return d;
-  });
-}
-// 확정된 문장마다 Haiku로 번역 (앞 문장 2개를 문맥으로 줌). 결과는 그 줄 자리에 채워서 순서가 안 꼬임
-async function translate(ln) { await trText(ln); renderLive(); }
-async function trText(ln) {
-  if ($('lang').value === 'ko-KR') return;
-  if (!localStorage.tnKey) {
-    // shortcut: 키 없을 땐 구글 번역 무료(비공식) 엔드포인트 — 막히면 API 키 쓰기
-    try {
-      const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ko&dt=t&q=' + encodeURIComponent(ln.src));
-      if (!r.ok) throw new Error(r.status);
-      ln.ko = (await r.json())[0].map(x => x[0]).join('');
-    } catch (e) { ln.ko = '(번역 실패: ' + e.message + ')'; }
-    return;
+
+  function detail(d, s, sv){
+    const el = document.getElementById("detail"), out = addDays(d, 1), L = leaveDays(d);
+    const md = x => `${x.getMonth()+1}/${x.getDate()}(${dows[x.getDay()]})`;
+    let html = `<h3>${md(d)} → ${md(out)} 1박</h3><div class="meta">${L ? `휴가 ${L}일 필요` : "휴가 없이 가능"}</div>`;
+    if (sv) html += `<div class="save">${md(sv.ref)} 숙박보다 1인 ${yen(sv.diff)} 절약</div>`;
+    for (const {h, sites, min} of s.rows){
+      html += `<div class="h"><div class="t"><span>${esc(h.nameKo)} <small style="color:var(--sub);font-weight:400">${esc(h.name)} · ${esc(h.area)}</small></span>
+               <span>${min ? "1인 " + yen(min / 2) : "매진"}</span></div>
+               <div class="info">가족탕: ${esc(h.familyBath)}<br>식사: ${esc(h.meals)} · ${esc(h.access)}</div><div class="sites">`;
+      for (const [site, e] of Object.entries(sites).sort((a, b) => (a[1].total ?? Infinity) - (b[1].total ?? Infinity))){
+        const url = siteUrl(site, h, e, d), label = `${SITE_NAME[site] ?? esc(site)} ${e.total ? yen(e.total) + " (2인)" : "2식 매진"}`;
+        html += url ? `<a href="${esc(url)}" target="_blank" rel="noopener sponsored" class="${e.total && e.total === min ? "best" : ""}">${label}</a>` : `<span>${label}</span>`;
+      }
+      html += `</div></div>`;
+    }
+    el.innerHTML = html; el.hidden = false;
+    el.scrollIntoView({behavior: "smooth", block: "start"});
   }
-  const i = lines.indexOf(ln), ctx = lines.slice(Math.max(0, i - 2), i).map(l => l.src).join('\n');
-  try {
-    ln.ko = await callClaude(localStorage.tnTrModel || 'claude-haiku-5-5', 400,
-      `Datadog 기술 행사 강연을 음성인식한 문장을 자연스러운 한국어로 번역하세요. 제품명·기술 용어는 원어 유지. 번역문만 출력.\n${ctx ? '[앞 문맥]\n' + ctx + '\n' : ''}[번역할 문장]\n${ln.src}`);
-  } catch (e) { ln.ko = '(번역 실패: ' + e.message + ')'; }
-}
-async function callClaude(model, max_tokens, content) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': localStorage.tnKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model, max_tokens, messages: [{ role: 'user', content }] })
-  });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error?.message || r.status);
-  return j.content.map(c => c.text || '').join('').trim();
+
+  document.getElementById("foot").innerHTML =
+    `요금은 2인 1실 석식+조식 포함 최저가(세금 포함)예요. 예약할 때 바뀔 수 있으니 링크에서 꼭 다시 확인하세요.<br>
+     데이터 갱신: ${esc(data.updatedAt).replace("T", " ")} · 자란 직접 확인: ${esc(data.manualCheckedAt ?? "-")}<br>
+     Supported by Rakuten Developers`;
 }
 
-async function saveCur() {
-  if (!cur) return;
-  cur.text = finalText; cur.lines = lines;
-  cur.dur = Math.round((Date.now() - t0) / 1000);
-  if (chunks.length) cur.audio = new Blob(chunks, { type: rec?.mimeType || 'audio/webm' });
-  await put(cur);
-}
-
-async function stop() {
-  running = false; clearInterval(tick); clearInterval(autosave);
-  recog?.stop();
-  if (rec && rec.state !== 'inactive') {
-    await new Promise(ok => { rec.onstop = ok; rec.stop(); });
-    rec.stream.getTracks().forEach(t => t.stop());
-  }
-  wake?.release?.(); wake = null;
-  await saveCur();
-  $('rec').classList.remove('on'); $('rec').textContent = '녹음'; setStatus('저장됨');
-  const id = cur.id; cur = null; rec = null; $('title').value = '';
-  await renderList(); openDetail(id);
-}
-
-const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-const updTimer = () => $('timer').textContent = fmt(Math.floor((Date.now() - t0) / 1000));
-const setStatus = s => $('status').textContent = s;
-$('rec').onclick = () => running ? stop() : start();
-window.addEventListener('beforeunload', e => { if (running) { saveCur(); e.preventDefault(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && running) saveCur(); });
-
-// ---------- 목록/상세 ----------
-async function renderList() {
-  const items = (await all()).sort((a, b) => b.date - a.date);
-  const l = $('list'); l.innerHTML = items.length ? '' : '아직 없어요.';
-  for (const s of items) {
-    const d = document.createElement('div'); d.className = 'item';
-    const left = document.createElement('div');
-    left.innerHTML = '<b></b><div class="mu"></div>';
-    left.querySelector('b').textContent = s.title;
-    left.querySelector('.mu').textContent = new Date(s.date).toLocaleString('ko-KR') + ' · ' + fmt(s.dur || 0);
-    const right = document.createElement('div'); right.className = 'mu';
-    right.innerHTML = (s.summary ? '<span class="tag">요약✓</span>' : '') + (s.audio ? '<span class="tag">🔊</span>' : '');
-    d.append(left, right); d.onclick = () => openDetail(s.id); l.append(d);
-  }
-}
-
-let open = null;
-function show(v) { ['viewRec', 'viewDetail', 'viewSettings'].forEach(x => $(x).classList.toggle('hide', x !== v)); scrollTo(0, 0); }
-async function openDetail(id) {
-  open = await get(id); show('viewDetail');
-  $('dTitle').value = open.title; $('dText').value = open.text || '';
-  $('dMeta').textContent = new Date(open.date).toLocaleString('ko-KR') + ' · ' + fmt(open.dur || 0) + ' · ' + open.lang;
-  $('dSummary').textContent = open.summary || '아직 요약이 없어요.';
-  $('dSummary').classList.toggle('mu', !open.summary);
-  const a = $('dAudio');
-  if (open.audio) { a.src = URL.createObjectURL(open.audio); a.classList.remove('hide'); } else a.classList.add('hide');
-  $('btnAudio').disabled = !open.audio;
-  const ls = open.lines || [];
-  $('dLines').replaceChildren(...(ls.length ? linesEl(ls) : [Object.assign(document.createElement('div'), { className: 'mu', textContent: '번역 기록이 없어요.' })]));
-}
-const saveOpen = () => put(open).then(renderList);
-$('dTitle').oninput = () => { open.title = $('dTitle').value; saveOpen(); };
-$('dText').oninput = () => { open.text = $('dText').value; saveOpen(); };
-$('back').onclick = $('back2').onclick = () => show('viewRec');
-$('btnDel').onclick = async () => { if (confirm('이 세션을 삭제할까요? 되돌릴 수 없어요.')) { await del(open.id); await renderList(); show('viewRec'); } };
-
-// ---------- 요약 ----------
-const prompt = s => `다음은 Datadog 행사 세션 "${s.title}"을(를) 음성 인식으로 받아쓴 내용입니다(인식 오류가 있을 수 있음).
-한국어로 정리해 주세요:
-1. 한 줄 요약
-2. 핵심 포인트 (5~8개 불릿)
-3. 언급된 Datadog 제품/기능과 새 발표
-4. 실무에 적용할 만한 점 / 액션 아이템
-5. 나중에 찾아볼 키워드
-
---- 받아쓰기 ---
-${s.text}`;
-
-$('btnCopyPrompt').onclick = async () => {
-  if (!open.text.trim()) return alert('받아쓴 내용이 없어요.');
-  await navigator.clipboard.writeText(prompt(open)); alert('복사했어요. Claude 앱에 붙여넣으세요.');
-};
-
-$('btnSum').onclick = async () => {
-  const key = localStorage.tnKey;
-  if (!open.text.trim()) return alert('받아쓴 내용이 없어요.');
-  if (!key) { // 키 없으면: 요약 요청문을 복사해서 Claude 앱으로 보냄
-    await navigator.clipboard.writeText(prompt(open));
-    alert('요약 요청을 복사했어요. Claude 앱이 열리면 붙여넣고 보내세요.');
-    return location.href = 'https://claude.ai/new';
-  }
-  const b = $('btnSum'); b.disabled = true; b.textContent = '요약 중…';
-  try {
-    open.summary = await callClaude(localStorage.tnModel || 'claude-sonnet-5-5', 2000, prompt(open));
-    await saveOpen(); $('dSummary').textContent = open.summary; $('dSummary').classList.remove('mu');
-  } catch (e) { alert('요약 실패: ' + e.message); }
-  b.disabled = false; b.textContent = '✨ AI 요약';
-};
-
-// ---------- 내보내기 ----------
-const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); };
-const safe = s => s.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'session';
-$('btnMd').onclick = () => dl(new Blob([`# ${open.title}\n${new Date(open.date).toLocaleString('ko-KR')}\n\n## 요약\n${open.summary || '-'}\n\n## 받아쓰기\n${open.text}\n\n## 원문 + 번역\n${(open.lines || []).map(l => `- ${l.src}\n  - ${l.ko}`).join('\n')}`], { type: 'text/markdown' }), safe(open.title) + '.md');
-$('btnAudio').onclick = () => open.audio && dl(open.audio, safe(open.title) + (open.audio.type.includes('mp4') ? '.m4a' : '.webm'));
-
-// ---------- 설정 ----------
-$('btnSettings').onclick = () => { $('apiKey').value = localStorage.tnKey || ''; $('model').value = localStorage.tnModel || ''; show('viewSettings'); };
-$('saveSettings').onclick = () => { localStorage.tnKey = $('apiKey').value.trim(); localStorage.tnModel = $('model').value.trim(); trNote(); show('viewRec'); };
-$('lang').value = localStorage.tnLang || 'ja-JP';
-$('lang').onchange = () => localStorage.tnLang = $('lang').value;
-const trNote = () => $('trNote').textContent = !localStorage.tnKey ? '번역: 구글 무료 번역 사용 중 (API 키를 넣으면 Claude가 더 자연스럽게 번역해요)' : $('lang').value === 'ko-KR' ? '한국어 받아쓰기는 번역하지 않아요.' : '';
-trNote(); $('lang').addEventListener('change', trNote);
-$('bigKo').checked = localStorage.tnBig === '1'; $('live').classList.toggle('big', $('bigKo').checked);
-$('bigKo').onchange = () => { localStorage.tnBig = $('bigKo').checked ? '1' : ''; $('live').classList.toggle('big', $('bigKo').checked); };
-// 안드로이드 Chrome은 음성 저장과 받아쓰기를 동시에 못 함 → 받아쓰기 우선
-if (/Android/i.test(navigator.userAgent)) $('saveAudio').checked = false;
-if (!SR) setStatus('받아쓰기 미지원 브라우저 (음성만 저장)');
-renderList();
+fetch("data/prices.json").then(r => r.json()).then(render)
+  .catch(e => { document.getElementById("cal").innerHTML = `<p class="err">가격 데이터를 불러오지 못했어요 (${esc(e.message)}).</p>`; });
 </script>
 </body>
 </html>
